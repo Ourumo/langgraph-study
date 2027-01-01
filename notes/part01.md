@@ -1,4 +1,4 @@
-# 1부 (1~5회차)
+# 1부 (1~3회차)
 
 **환경 세팅, 첫 그래프, 조건 분기**
 
@@ -15,7 +15,7 @@
 - [x] GitHub에 `langgraph-study` 저장소 생성, 로컬과 원격(`origin`) 연결
 - [x] README.md 작성 (목표, 아키텍처, 설계 원칙, 핵심 스키마, 로드맵)
 - [x] `.gitignore` 추가 (`.venv/`, `.env`, SQLite 체크포인터 파일, 개인 학습 계획 문서 제외)
-- [x] 부별 실습 폴더(`part01` ~ `part08`)와 `notes` 폴더 생성
+- [x] 부별 실습 폴더(`part01` ~ `part05`)와 `notes` 폴더 생성
 - [x] 부별 노트 파일(`notes/part01.md`) 생성
 
 **Python 환경**
@@ -49,6 +49,7 @@
   ```
 
 - `uv init`이 패키지 모드로 돼서 일반 모드로 변경
+- 2회차 시작 전에 langgraph를 1.2.22 → 1.3.6으로 업그레이드 (`uv add "langgraph==1.3.*"`)
 
 ---
 
@@ -56,16 +57,12 @@
 
 1부에 남은 작업. 회차를 시작할 때 해당 묶음을 위 회차 섹션으로 옮겨서 사용한다.
 
-**2회차 · 개념 학습**
+**2회차 · 개념 학습, 첫 그래프 (a → b → c 직선 그래프)**
 
 - [ ] [LangChain Academy](https://academy.langchain.com/) 가입
-- [ ] [Quickstart: LangGraph Essentials - Python](https://academy.langchain.com/collections/quickstart) 수강 (State, Node, Edge까지)
+- [ ] [Quickstart: LangGraph Essentials - Python](https://academy.langchain.com/courses/langgraph-essentials-python) 수강 (State, Node, Edge까지)
   - 예제가 API 키를 요구하면 가짜 함수로 바꿔서 실행
-  - Memory 부분은 10회차 체크포인트에서 다시 다루므로 훑어보기만
-- [ ] 완료 기준: State, Node, Edge를 각각 한 줄로 설명할 수 있다
-
-**3회차 · 첫 그래프 (a → b → c 직선 그래프)**
-
+  - Memory 부분은 5회차 체크포인트에서 다시 다루므로 훑어보기만
 - [ ] 코드를 짜기 전에 노드와 엣지를 Mermaid나 종이에 먼저 그리기
 - [ ] 실습 파일 만들기 (예: `part01/linear_graph.py`)
 - [ ] 상태 정의: `log: list[str]` 필드 하나를 가진 `TypedDict`
@@ -78,9 +75,10 @@
   - `log: list[str]`(리듀서 없음)로 실행한 결과 기록
   - `log: Annotated[list[str], operator.add]`로 바꿔 실행한 결과 기록
 - [ ] 커밋
+- [ ] 완료 기준: State, Node, Edge를 각각 한 줄로 설명할 수 있다
 - [ ] 완료 기준: 리듀서가 있을 때와 없을 때 `log`가 어떻게 달라지는지 설명할 수 있다
 
-**4회차 · 조건 분기 (가짜 작업자 4개)**
+**3회차 · 조건 분기 (가짜 작업자 4개), 재시도 상한**
 
 - [ ] 흐름을 먼저 그리기: 기획 → 개발 → QA → 위키, QA 실패 시 개발로 되돌림
 - [ ] 실습 파일 만들기 (예: `part01/workers_graph.py`)
@@ -91,11 +89,6 @@
 - [ ] 라우팅 함수 작성: 상태의 QA 결과를 보고 다음 노드 이름을 반환
 - [ ] `add_conditional_edges`로 QA 뒤에 분기 연결 (통과 → 위키, 실패 → 개발)
 - [ ] 여러 번 실행해서 `log`로 두 경로가 모두 나오는지 확인
-- [ ] 커밋
-- [ ] 완료 기준: "바로 통과"와 "실패 후 개발로 되돌아감" 두 경로가 모두 나온다
-
-**5회차 · 보강 (재시도 상한, 그래프 그림, 회고)**
-
 - [ ] 상태에 `retries` 추가
   - 어느 노드에서 증가시킬지 먼저 정하기
 - [ ] 라우팅 함수에 상한 추가: 재시도가 2회를 넘으면 `END`로 분기
@@ -106,6 +99,7 @@
 - [ ] 아래 1부 회고 작성
 - [ ] README 로드맵 1부 체크
 - [ ] 커밋과 push
+- [ ] 완료 기준: 위의 1부 완료 기준을 통과한다
 
 ## 📆 1부 회고
 

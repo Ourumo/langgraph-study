@@ -1,11 +1,11 @@
 # langgraph-study
 
-LangGraph 기반 **멀티 에이전트 오케스트레이션**을 32회차에 걸쳐 학습하고 구현하는 저장소입니다.
+LangGraph 기반 **멀티 에이전트 오케스트레이션**을 15회차에 걸쳐 학습하고 구현하는 저장소입니다.
 
 오케스트레이터(마스터)가 역할별 작업자 에이전트를 지휘하는 Orchestrator-Worker 구조를 만들고,
 구현과 검수를 서로 다른 회사의 모델에 맡기는 교차 검수(cross-model review) 파이프라인을 완성하는 것이 목표입니다.
 
-- 구성: 8부 32회차 (날짜를 정하지 않고 회차 순서대로 진행)
+- 구성: 5부 15회차 + 예비 2회차 (날짜를 정하지 않고 회차 순서대로 진행)
 - 아래 아키텍처는 구현 목표이며, 진행 상황은 [로드맵](#로드맵)에서 확인할 수 있습니다.
 
 ## 왜 그래프인가
@@ -132,7 +132,7 @@ class MasterDecision(BaseModel):
 
 ## 역할과 권한
 
-| 역할   | 책임                                    | 모델 (18회차 이후) | 도구 권한               |
+| 역할   | 책임                                    | 모델 (9회차 이후)  | 도구 권한               |
 | ------ | --------------------------------------- | ----------------- | ----------------------- |
 | 마스터 | 계획, 배정, 보고서 검토, 다음 행동 결정 | Claude Opus       | 없음 (판단만)           |
 | 기획   | 요구사항과 완료 조건 정리               | Claude            | 읽기                    |
@@ -140,37 +140,35 @@ class MasterDecision(BaseModel):
 | QA     | 완료 조건 기준 검사                     | GPT (Codex)       | 읽기, 테스트 실행       |
 | 위키   | 결정 사항과 결과 문서화                 | 미정              | 문서 폴더 쓰기          |
 
-전반부(1~17회차)에는 작업자를 가짜 함수와 로컬 모델로 구현해 그래프 구조부터 검증하고, 후반부(18~32회차)에 실제 모델(`claude -p`, `codex exec`)로 교체합니다.
+전반부(1~8회차)에는 마스터와 작업자를 가짜 함수로 구현해 그래프 구조부터 검증하고, 후반부(9~15회차)에 실제 모델(`claude -p`, `codex exec`)로 교체합니다.
 
 ## 요구사항과 LangGraph 기능
 
-| 요구사항                       | LangGraph 기능                                          | 회차  |
-| ------------------------------ | ------------------------------------------------------- | ----- |
-| 공유 상태와 누적 로그          | `StateGraph`, 리듀서(`Annotated[list, operator.add]`)   | 3     |
-| QA 실패 시 되돌림, 재시도 상한 | `add_conditional_edges`                                 | 4~5   |
-| 정해진 값만 반환하는 판단      | `with_structured_output`                                | 8     |
-| 중단 후 재개                   | 체크포인터, `thread_id`                                 | 10~11 |
-| 사람 승인                      | `interrupt()`, `Command(resume=...)`, `response_schema` | 12    |
-| 작업자 분리                    | 서브그래프                                              | 14    |
-| 타임아웃과 실패 보고           | `RetryPolicy`, `timeout`, `error_handler`               | 15    |
-| 마스터의 동적 라우팅           | `Command(goto=...)`                                     | 16    |
-| 실행 추적                      | LangSmith 트레이싱                                      | 21    |
+| 요구사항                       | LangGraph 기능                                          | 회차 |
+| ------------------------------ | ------------------------------------------------------- | ---- |
+| 공유 상태와 누적 로그          | `StateGraph`, 리듀서(`Annotated[list, operator.add]`)   | 2    |
+| QA 실패 시 되돌림, 재시도 상한 | `add_conditional_edges`                                 | 3    |
+| 중단 후 재개                   | 체크포인터, `thread_id`                                 | 5    |
+| 사람 승인                      | `interrupt()`, `Command(resume=...)`, `response_schema` | 6    |
+| 작업자 분리                    | 서브그래프                                              | 7    |
+| 타임아웃과 실패 보고           | `RetryPolicy`, `timeout`, `error_handler`               | 7    |
+| 마스터의 동적 라우팅           | `Command(goto=...)`                                     | 8    |
+| 실행 추적                      | LangSmith 트레이싱                                      | 13   |
+
+정해진 값만 반환하는 판단은 CLI의 JSON Schema 출력(`claude --json-schema`, `codex --output-schema`)으로 받고 Pydantic으로 검증합니다(9~13회차).
 
 ## 로드맵
 
-### 전반부 (1~17회차): 그래프 기초부터 오케스트레이터 뼈대까지
+### 전반부 (1~8회차): 그래프 기초부터 오케스트레이터 뼈대까지
 
-- [ ] **1부 (1~5회차)** 환경 세팅, 첫 그래프, 조건 분기
-- [ ] **2부 (6~9회차)** 지시서·보고서 스키마, 첫 LLM 노드
-- [ ] **3부 (10~13회차)** 체크포인트로 중단·재개, 사람 승인
-- [ ] **4부 (14~17회차)** 서브그래프, 실패 처리, 마스터 판단 노드
+- [ ] **1부 (1~3회차)** 환경 세팅, 첫 그래프, 조건 분기
+- [ ] **2부 (4~6회차)** 지시서·보고서 스키마, 중단·재개, 사람 승인
+- [ ] **3부 (7~8회차)** 서브그래프, 실패 처리, 마스터 판단 노드
 
-### 후반부 (18~32회차): 실제 모델로 교체
+### 후반부 (9~15회차): 실제 모델로 교체
 
-- [ ] **5부 (18~21회차)** `claude -p`, `codex exec` 래퍼와 트레이싱
-- [ ] **6부 (22~25회차)** 실제 개발·QA 노드, 교차 검수 루프
-- [ ] **7부 (26~28회차)** 마스터 교체와 전체 실행
-- [ ] **8부 (29~32회차)** 튜닝 마무리와 정리
+- [ ] **4부 (9~12회차)** `claude -p`, `codex exec` 래퍼, 실제 개발·QA 노드, 교차 검수 루프
+- [ ] **5부 (13~15회차)** 마스터 교체, 트레이싱, 전체 실행과 정리
 
 ### 검증 시나리오
 
@@ -184,7 +182,7 @@ class MasterDecision(BaseModel):
 
 - Python 3.12
 - [uv](https://docs.astral.sh/uv/)
-- `langgraph==1.2.*`
+- `langgraph==1.3.*`
 
 ```bash
 git clone https://github.com/Ourumo/langgraph-study.git
@@ -197,14 +195,11 @@ uv run python -c "from importlib.metadata import version; print(version('langgra
 
 ```
 langgraph-study/
-├── part01/          # 1~5회차: 환경 세팅, 첫 그래프, 조건 분기
-├── part02/          # 6~9회차: 지시서·보고서 스키마, 첫 LLM 노드
-├── part03/          # 10~13회차: 체크포인트, 사람 승인
-├── part04/          # 14~17회차: 서브그래프, 실패 처리, 마스터 판단 노드
-├── part05/          # 18~21회차: CLI 래퍼(claude -p, codex exec), 트레이싱
-├── part06/          # 22~25회차: 실제 개발·QA 노드
-├── part07/          # 26~28회차: 마스터 교체와 전체 실행
-├── part08/          # 29~32회차: 튜닝 마무리와 정리
+├── part01/          # 1~3회차: 환경 세팅, 첫 그래프, 조건 분기
+├── part02/          # 4~6회차: 지시서·보고서 스키마, 체크포인트, 사람 승인
+├── part03/          # 7~8회차: 서브그래프, 실패 처리, 마스터 판단 노드
+├── part04/          # 9~12회차: CLI 래퍼(claude -p, codex exec), 실제 개발·QA 노드
+├── part05/          # 13~15회차: 마스터 교체, 트레이싱, 전체 실행과 정리
 ├── notes/           # 부별 회고, 개념 메모
 ├── pyproject.toml
 └── README.md
@@ -225,7 +220,7 @@ langgraph-study/
 
 ## 참고 자료
 
-- [LangChain Academy](https://academy.langchain.com/) - Quickstart: LangGraph Essentials, Introduction to LangGraph
+- LangChain Academy - [Quickstart: LangGraph Essentials](https://academy.langchain.com/courses/langgraph-essentials-python), [Introduction to LangGraph](https://academy.langchain.com/courses/intro-to-langgraph)
 - [LangChain 공식 문서](https://docs.langchain.com)
 - [langgraph-101](https://github.com/langchain-ai/langgraph-101) - 공식 예제 노트북
 - [LangChain Python 변경 이력](https://docs.langchain.com/oss/python/releases/changelog)

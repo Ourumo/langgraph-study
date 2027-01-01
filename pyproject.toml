@@ -8,5 +8,5 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
-    "langgraph==1.2.*",
+    "langgraph==1.3.*",
 ]
