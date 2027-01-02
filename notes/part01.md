@@ -58,28 +58,53 @@
 ### 📋 할 일
 
 - [x] [LangChain Academy](https://academy.langchain.com/) 가입
-- [ ] [Quickstart: LangGraph Essentials - Python](https://academy.langchain.com/courses/langgraph-essentials-python) 수강 (State, Node, Edge까지)
+- [x] [Quickstart: LangGraph Essentials - Python](https://academy.langchain.com/courses/langgraph-essentials-python) 수강 (State, Node, Edge까지)
   - 예제가 API 키를 요구하면 가짜 함수로 바꿔서 실행
   - Memory 부분은 5회차 체크포인트에서 다시 다루므로 훑어보기만
-- [ ] 코드를 짜기 전에 노드와 엣지를 Mermaid나 종이에 먼저 그리기
-- [ ] 실습 파일 만들기 (예: `part01/linear_graph.py`)
-- [ ] 상태 정의: `log: list[str]` 필드 하나를 가진 `TypedDict`
-- [ ] 노드 3개(a, b, c) 작성
+- [x] 코드를 짜기 전에 노드와 엣지를 Mermaid나 종이에 먼저 그리기
+- [x] 실습 파일 만들기 (예: `part01/linear_graph.py`)
+- [x] 상태 정의: `log: list[str]` 필드 하나를 가진 `TypedDict`
+- [x] 노드 3개(a, b, c) 작성
   - 각 노드는 상태 전체가 아니라 변경분(`{"log": ["a"]}`)만 반환
-- [ ] `StateGraph`로 조립하고 `compile()`
+- [x] `StateGraph`로 조립하고 `compile()`
   - `START` → a → b → c → `END` 순서로 `add_node`, `add_edge`
-- [ ] `invoke(..., version="v2")`로 실행하고 결과의 `.value` 출력
-- [ ] 리듀서 비교 실험
+- [x] `invoke(..., version="v2")`로 실행하고 결과의 `.value` 출력
+- [x] 리듀서 비교 실험
   - `log: list[str]`(리듀서 없음)로 실행한 결과 기록
   - `log: Annotated[list[str], operator.add]`로 바꿔 실행한 결과 기록
-- [ ] 커밋
+- [x] 커밋
 
 **완료 기준**
 
-- [ ] State, Node, Edge를 각각 한 줄로 설명할 수 있다
-- [ ] 리듀서가 있을 때와 없을 때 `log`가 어떻게 달라지는지 설명할 수 있다
+- [x] State, Node, Edge를 각각 한 줄로 설명할 수 있다
+- [x] 리듀서가 있을 때와 없을 때 `log`가 어떻게 달라지는지 설명할 수 있다
 
 ### 📝 메모
+
+- State를 Node에 넘기고, Node가 반환한 값으로 State를 갱신하고 그래프가 끝나면 최종 State를 돌려줌
+- 기본 갱신 방식은 덮어쓰기이며, L1에서 처음 넣은 값이 결과에서 사라짐
+- Edge는 실행 순서를, Reducer는 State를 합치는 방식을 정한다.
+- Reducer(`Annotated[list[str], operator.add]`)가 있으면 기존 값 뒤에 이어 붙임. L2에서는 처음 넣은 값도 결과에 남음
+- Reducer 없이 병렬 Node가 같은 필드에 쓰면 덮어쓰지 않고 에러가 남 (`InvalidUpdateError`)
+- 같은 단계(슈퍼스텝)의 Node끼리는 서로의 결과를 못 봄. 다음 단계 Node는 연결된 Node의 값만이 아니라 State 전체를 받음
+- `compile()` 뒤에 추가한 Node와 Edge는 반영되지 않음. 다시 `compile()`해야 함
+- 길이가 다른 병렬 경로가 한 Node로 모이면 그 Node가 여러 번 실행될 수 있음
+  - L2에 a → e → d 경로를 추가하니 d가 두 번 실행됨
+  - 결과를 모으는 d에 `defer=True`를 걸면 나머지가 다 끝난 뒤 한 번만 실행됨
+- 한 단계는 실행 → Reducer로 State에 합치기 → 다음 Node 확인 순서로 돌고, 다음에 실행할 Node가 없으면 종료됨
+  - `END`는 그 경로가 끝났다는 표시. 값을 모으거나 합치지 않음
+  - 한 경로가 먼저 `END`에 도착해도 남은 Node가 있으면 계속 실행됨 (cc가 먼저 끝나도 bb → bbb까지 처리하고 종료)
+- L2 Try Next 과제 3개
+  - 세 번째 병렬 경로(a → e → d) 추가: e 경로가 한 단계 짧아서 d가 두 번 실행됨
+  - d 없이 bb, cc를 바로 `END`로 연결: BB, CC 둘 다 결과에 남음. 값을 합치는 건 d나 `END`가 아니라 Reducer
+  - Reducer를 `new + old`로 변경: 실행 순서는 그대로인데 결과 순서가 반대로 나옴. 처음 넣은 값이 맨 뒤, 마지막 Node의 값이 맨 앞
+- linear_graph Reducer 비교 (`START` → a → b → c → `END`)
+  - Reducer 없음: `{'log': ['C']}`. 단계마다 덮어써서 마지막 Node의 값만 남음
+  - Reducer 있음: `{'log': ['A', 'B', 'C']}`. 단계마다 이어 붙어서 모두 남음
+- 한 줄 정리
+  - State: 모든 Node가 함께 쓰는 데이터
+  - Node: State를 받아 바뀐 부분만 반환하는 함수
+  - Edge: 다음에 어느 Node를 실행할지 정하는 연결선
 
 ---
 
