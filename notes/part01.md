@@ -53,13 +53,11 @@
 
 ---
 
-## ⚠️ 예정된 작업
+## 2회차 · 개념 학습, 첫 그래프 (a → b → c 직선 그래프)
 
-1부에 남은 작업. 회차를 시작할 때 해당 묶음을 위 회차 섹션으로 옮겨서 사용한다.
+### 📋 할 일
 
-**2회차 · 개념 학습, 첫 그래프 (a → b → c 직선 그래프)**
-
-- [ ] [LangChain Academy](https://academy.langchain.com/) 가입
+- [x] [LangChain Academy](https://academy.langchain.com/) 가입
 - [ ] [Quickstart: LangGraph Essentials - Python](https://academy.langchain.com/courses/langgraph-essentials-python) 수강 (State, Node, Edge까지)
   - 예제가 API 키를 요구하면 가짜 함수로 바꿔서 실행
   - Memory 부분은 5회차 체크포인트에서 다시 다루므로 훑어보기만
@@ -75,8 +73,19 @@
   - `log: list[str]`(리듀서 없음)로 실행한 결과 기록
   - `log: Annotated[list[str], operator.add]`로 바꿔 실행한 결과 기록
 - [ ] 커밋
-- [ ] 완료 기준: State, Node, Edge를 각각 한 줄로 설명할 수 있다
-- [ ] 완료 기준: 리듀서가 있을 때와 없을 때 `log`가 어떻게 달라지는지 설명할 수 있다
+
+**완료 기준**
+
+- [ ] State, Node, Edge를 각각 한 줄로 설명할 수 있다
+- [ ] 리듀서가 있을 때와 없을 때 `log`가 어떻게 달라지는지 설명할 수 있다
+
+### 📝 메모
+
+---
+
+## ⚠️ 예정된 작업
+
+1부에 남은 작업. 회차를 시작할 때 해당 묶음을 위 회차 섹션으로 옮겨서 사용한다.
 
 **3회차 · 조건 분기 (가짜 작업자 4개), 재시도 상한**
 

@@ -28,3 +28,6 @@ __pycache__/
 .DS_Store
 .vscode/
 .idea/
+
+# 강의 저장소 (LangGraph Essentials)
+lca-langgraph-essentials/
